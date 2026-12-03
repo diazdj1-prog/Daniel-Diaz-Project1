@@ -16,10 +16,9 @@ Procedure:
 3.Located the Data -> Player compound tag and recorded the initial values for Health, attributes, XpLevel, and Inventory.
 4.Modified each target tag one at a time, saved the updated .dat file, and loaded the world in-game to observe how the engine handled the edited values compared to the control save.
 
-
-
-
-
+Findings 
+Findings have been layed out in this google docs chart
+https://docs.google.com/document/d/1pMOFG8Hzm-zKF_8bTJbTeriv5iLfMmclmgozqA0iVJ0/edit?usp=sharing
 
 
 Analysis & Explanation
