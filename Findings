@@ -1,0 +1,35 @@
+
+Introduction
+Video games have a lot of stored data, including but not limited to player stats such as health points, or world rules.
+The data is structured into files that can easily be accessed and reloaded later by the player at any time.In this experiment, I reverse-engineered save files from Minecraft Java Edition 
+to examine how the game structures, compresses, and validates player data. I will be modifying specific binary tags in minecraft including (Health, XpLevel, and Inventory), by using an NBT editor, which is very important 
+for this experiment, because of how Minecraft Java Edition serializes its code. An NBT editor is a tool specifically made to view and modify NBTs. This experiment is meant to
+show how to change raw serialized data and how it is translated into game behavior.
+
+Setup
+Target Game & Version: Minecraft: Java Edition v1.21.4
+Device & OS: Windows 11 PC
+Tools Used: NBTExplorer, Claude AI
+Procedure:
+1. Created a new single-player survival world in Minecraft to establish a baseline state and copied the unedited world folder as a control backup.
+2.Navigated to the .minecraft/saves/<WorldName> directory and opened level.dat using [insert NBT editor name] to inspect the serialized player data tree.
+3.Located the Data -> Player compound tag and recorded the initial values for Health, attributes, XpLevel, and Inventory.
+4.Modified each target tag one at a time, saved the updated .dat file, and loaded the world in-game to observe how the engine handled the edited values compared to the control save.
+
+
+
+
+
+
+
+Analysis & Explanation
+The experimental results occurred because Minecraft serializes its world and player state using the Named Binary Tag (NBT) format wrapped in GZip compression. Rather than saving variables as plain text, 
+Minecraft stores data as a hierarchical tree of binary tags, where every variable is strictly defined by a 1-byte Tag ID (specifying its data type), a name string, and a fixed-length binary payload. When the world loads, 
+the game engine decompresses level.dat and parses these binary tags directly into memory.
+Each modified tag behaved differently depending on how Minecraft validates its data during world initialization:
+Why Health reset on its own: The Health tag only tracks current hit points, while the attributes list (minecraft:max_health) defines the player's maximum capacity. When loading the save, 
+the game engine checked Health against minecraft:max_health (20.0) and clamped the excess value back down. Raising minecraft:max_health to 40.0 first raised the validation ceiling so the extra hearts remained active.
+Why XpLevel stuck immediately: Unlike health, XpLevel is stored as a standalone 32-bit signed integer (TAG_Int) with no separate attribute cap, allowing any value within the 32-bit integer limit 
+to load directly into the player's experience bar.
+Why Inventory loaded cleanly: Because each item in the Inventory list (TAG_List) is stored as an independent TAG_Compound containing a Slot, valid namespaced id, and count, updating those fields within the item's
+allowed stack limit spawned the exact item without corrupting the file's byte structure.
